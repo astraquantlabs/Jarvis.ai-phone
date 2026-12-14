@@ -1,41 +1,49 @@
-# AstraQuant Jarvis
+# AstraQuant Jarvis (C)
 
-A small command-driven desktop assistant written in C for Linux. It demonstrates basic terminal input, fixed command routing, text-to-speech through eSpeak, and opening a few predefined websites.
+A small command-driven assistant written in C for Linux-like desktop environments.
 
-> **Scope:** This is a beginner C project, not an AI model or production-grade voice assistant. It does not understand natural language beyond simple keyword matching.
+This is a beginner project, not a conversational AI system. It recognizes a few hard-coded commands, can speak fixed responses through eSpeak, displays the system time, and opens selected websites.
 
-## Features
+## Current capabilities
 
-- Responds to a few predefined text commands.
-- Optional speech output through eSpeak.
-- Displays the system date/time.
-- Opens predefined websites with the system browser.
-- Clears the terminal.
+- Responds to a basic greeting.
+- Uses eSpeak for text-to-speech output.
+- Displays the system date and time.
+- Opens configured websites through the desktop URL handler.
+- Clears the terminal and exits on command.
 
 ## Requirements
 
-- Linux
-- GCC or another compatible C compiler
-- eSpeak for speech output
-- `xdg-open` for opening links
+- A C compiler such as GCC.
+- Linux or another environment providing the expected desktop utilities.
+- Optional: eSpeak for speech output.
+- Optional: `xdg-open` for opening web pages.
 
-## Build and run
+## Build
 
 ```sh
-gcc -std=c11 -Wall -Wextra -Wpedantic -O2 jarvis.c -o jarvis
+gcc -Wall -Wextra -Wpedantic -std=c11 jarvis.c -o jarvis
+```
+
+## Run
+
+```sh
 ./jarvis
 ```
 
-If eSpeak is unavailable, install it through your Linux distribution's package manager or remove/disable speech output in the source before compiling.
+If eSpeak is not installed, speech output will not be available. The program should still be usable through terminal output once its speech dependency is handled.
 
-## Security note
+## Limitations and safety
 
-Do not pass untrusted text to a shell command. The original implementation interpolated user-controlled text into a command string for `system()`, which can permit command injection. Treat this repository as experimental until command execution is changed to argument-safe process APIs and regression-tested.
+- Commands are matched using simple substring checks; this is not natural-language understanding.
+- The assistant does not connect to an AI model or external AI API.
+- This project is an educational prototype and has not been validated as a secure automation agent.
+- Review all process-launching code before extending it. Never pass untrusted user input into a shell command.
 
 ## Contributing
 
-Small, focused improvements are welcome. Include reproduction steps and tests where practical. Keep command execution restricted to explicit, fixed actions; do not add arbitrary shell execution.
+Focused improvements are welcome. Please include compiler warnings, reproduction steps, and tests where practical.
 
 ## License
 
-See the repository's `LICENSE` file.
+See the repository's LICENSE, if present.

@@ -1,49 +1,41 @@
 # AstraQuant Jarvis (C)
 
-A small command-driven assistant written in C for Linux-like desktop environments.
+A small, command-driven Linux terminal assistant written in C. It is an early programming project, not a generative-AI system and not a production voice assistant.
 
-This is a beginner project, not a conversational AI system. It recognizes a few hard-coded commands, can speak fixed responses through eSpeak, displays the system time, and opens selected websites.
+## Current features
 
-## Current capabilities
+- Responds to a small set of hard-coded text commands.
+- Speaks fixed responses through `espeak`.
+- Displays the system date/time.
+- Opens fixed websites through `xdg-open`.
+- Clears the terminal and exits.
 
-- Responds to a basic greeting.
-- Uses eSpeak for text-to-speech output.
-- Displays the system date and time.
-- Opens configured websites through the desktop URL handler.
-- Clears the terminal and exits on command.
+There is no language model, online AI service, speech recognition, or general natural-language understanding.
 
 ## Requirements
 
-- A C compiler such as GCC.
-- Linux or another environment providing the expected desktop utilities.
-- Optional: eSpeak for speech output.
-- Optional: `xdg-open` for opening web pages.
+- GCC or another compatible C compiler
+- Linux desktop environment
+- `espeak` for voice output
+- `xdg-open` for opening websites
 
-## Build
+## Build and run
 
-```sh
-gcc -Wall -Wextra -Wpedantic -std=c11 jarvis.c -o jarvis
-```
-
-## Run
-
-```sh
+```bash
+gcc -Wall -Wextra -Wpedantic -O2 jarvis.c -o jarvis
 ./jarvis
 ```
 
-If eSpeak is not installed, speech output will not be available. The program should still be usable through terminal output once its speech dependency is handled.
+If optional desktop commands are unavailable, voice output or website opening will not work.
 
-## Limitations and safety
+## Safety and limitations
 
-- Commands are matched using simple substring checks; this is not natural-language understanding.
-- The assistant does not connect to an AI model or external AI API.
-- This project is an educational prototype and has not been validated as a secure automation agent.
-- Review all process-launching code before extending it. Never pass untrusted user input into a shell command.
+This project is experimental. Review the source before running it. It invokes local system utilities and assumes a Linux desktop environment. Do not run it with elevated privileges. The command set is intentionally limited and input handling should be improved before expanding the feature set.
 
 ## Contributing
 
-Focused improvements are welcome. Please include compiler warnings, reproduction steps, and tests where practical.
+Keep command handling explicit, avoid constructing shell commands from user-controlled input, check external command availability, and add tests for parsing and error paths.
 
 ## License
 
-See the repository's LICENSE, if present.
+Check the repository's `LICENSE` file for the applicable terms.

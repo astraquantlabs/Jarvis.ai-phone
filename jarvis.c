@@ -1,62 +1,96 @@
+#include "jarvis_logic.h"
+
+#include <errno.h>
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
-void speak(char *text) {
-    char command[300];
-    sprintf(command, "espeak \"%s\"", text);  // Linux TTS
-    system(command);
+static int run_program(const char *program, const char *argument) {
+    pid_t child = fork();
+    int status;
+
+    if (child < 0) {
+        perror("fork");
+        return -1;
+    }
+
+    if (child == 0) {
+        if (argument == NULL) {
+            execlp(program, program, (char *)NULL);
+        } else {
+            execlp(program, program, argument, (char *)NULL);
+        }
+        perror(program);
+        _exit(127);
+    }
+
+    for (;;) {
+        if (waitpid(child, &status, 0) >= 0) break;
+        if (errno != EINTR) {
+            perror("waitpid");
+            return -1;
+        }
+    }
+
+    return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
-void process(char *input) {
+static void speak(const char *message) {
+    (void)run_program("espeak", message);
+}
 
-    if (strstr(input, "hello")) {
-        printf("Jarvis: Hello Sir!\n");
-        speak("Hello Sir");
-    }
-
-    else if (strstr(input, "time")) {
-        system("date");
-    }
-
-    else if (strstr(input, "open youtube")) {
-        system("xdg-open https://www.youtube.com");
-    }
-
-    else if (strstr(input, "open google")) {
-        system("xdg-open https://www.google.com");
-    }
-
-    else if (strstr(input, "clear")) {
-        system("clear");
-    }
-
-    else if (strstr(input, "exit")) {
-        printf("Jarvis: Goodbye!\n");
-        speak("Goodbye");
-        exit(0);
-    }
-
-    else {
-        printf("Jarvis: I don't understand.\n");
-        speak("I don't understand");
+static int process_command(JarvisCommand command) {
+    switch (command) {
+        case COMMAND_HELLO:
+            puts("Jarvis: Hello!");
+            speak("Hello");
+            return 1;
+        case COMMAND_TIME:
+            (void)run_program("date", NULL);
+            return 1;
+        case COMMAND_OPEN_YOUTUBE:
+            (void)run_program("xdg-open", "https://www.youtube.com");
+            return 1;
+        case COMMAND_OPEN_GOOGLE:
+            (void)run_program("xdg-open", "https://www.google.com");
+            return 1;
+        case COMMAND_CLEAR:
+            fputs("\033[2J\033[H", stdout);
+            fflush(stdout);
+            return 1;
+        case COMMAND_EXIT:
+            puts("Jarvis: Goodbye!");
+            speak("Goodbye");
+            return 0;
+        case COMMAND_UNKNOWN:
+        default:
+            puts("Jarvis: I don't understand.");
+            speak("I don't understand");
+            return 1;
     }
 }
 
-int main() {
-    char input[200];
+int main(void) {
+    char input[128];
+    int keep_running = 1;
 
-    printf("=== AstraQuant Jarvis AI ===\n");
+    puts("=== AstraQuant Jarvis ===");
+    while (keep_running) {
+        fputs("\nYou: ", stdout);
+        fflush(stdout);
 
-    while (1) {
-        printf("\nYou: ");
-        fgets(input, sizeof(input), stdin);
+        if (fgets(input, sizeof(input), stdin) == NULL) {
+            if (ferror(stdin)) {
+                perror("stdin");
+                return EXIT_FAILURE;
+            }
+            break;
+        }
 
-        // remove newline
-        input[strcspn(input, "\n")] = 0;
-
-        process(input);
+        keep_running = process_command(parse_command(input));
     }
 
-    return 0;
+    return EXIT_SUCCESS;
 }
